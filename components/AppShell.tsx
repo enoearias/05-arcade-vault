@@ -1,14 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import Nav from "./Nav";
 import { getUser, clearUser } from "@/lib/user";
 import type { User } from "@/lib/data";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const router = useRouter();
 
   useEffect(() => {
     setUser(getUser());
@@ -20,7 +18,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const handleSignOut = () => {
     clearUser();
     setUser(null);
-    router.push("/");
   };
 
   return (
