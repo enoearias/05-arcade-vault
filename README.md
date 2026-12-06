@@ -15,4 +15,10 @@ https://github.com/Klerith/fernando-skills
 npx skills@latest add Klerith/fernando-skills
 ```
 
-Hola Mundo
+## Commands
+
+```bash
+npm run dev      # dev server with Turbopack
+npm run build    # production build
+npm run lint     # eslint
+```
