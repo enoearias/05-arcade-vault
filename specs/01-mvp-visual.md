@@ -1,6 +1,6 @@
 # MVP Visual — Arcade Vault
 
-**Estado:** Aprobado  
+**Estado:** Implementado  
 **Depende de:** —  
 **Fecha:** 2026-12-06  
 **Objetivo:** Implementar las 5 pantallas visuales de Arcade Vault en Next.js 16 con App Router, sin lógica de juego real.
