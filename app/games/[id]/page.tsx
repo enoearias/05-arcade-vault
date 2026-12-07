@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GAMES, seededScores } from "@/lib/data";
 
-export default async function DetallePage({ params }: PageProps<"/game/[id]">) {
+export default async function DetallePage({ params }: PageProps<"/games/[id]">) {
   const { id } = await params;
   const game = GAMES.find((g) => g.id === id);
   if (!game) notFound();
@@ -51,10 +51,10 @@ export default async function DetallePage({ params }: PageProps<"/game/[id]">) {
             </div>
           </div>
           <div className="detail-actions">
-            <Link href={`/game/${game.id}/play`} className="btn xl pulse">
+            <Link href={`/games/${game.id}/play`} className="btn xl pulse">
               ▶&nbsp; JUGAR AHORA
             </Link>
-            <Link href="/" className="btn ghost lg">
+            <Link href="/games" className="btn ghost lg">
               VOLVER AL VAULT
             </Link>
           </div>

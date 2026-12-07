@@ -1,0 +1,131 @@
+- generic [active] [ref=f1e1]:
+  - navigation [ref=f1e2]:
+    - link "ARCADE VAULT" [ref=f1e3] [cursor=pointer]:
+      - /url: /
+    - generic [ref=f1e6]:
+      - link "HOME" [ref=f1e7] [cursor=pointer]:
+        - /url: /
+      - link "GAMES" [ref=f1e8] [cursor=pointer]:
+        - /url: /games
+      - link "SALÓN DE LA FAMA" [ref=f1e9] [cursor=pointer]:
+        - /url: /hall
+      - link "ACERCA DE" [ref=f1e10] [cursor=pointer]:
+        - /url: /about
+    - complementary [ref=f1e11]:
+      - generic [ref=f1e12]: MENÚ
+      - link "HOME" [ref=f1e13] [cursor=pointer]:
+        - /url: /
+      - link "GAMES" [ref=f1e14] [cursor=pointer]:
+        - /url: /games
+      - link "SALÓN DE LA FAMA" [ref=f1e15] [cursor=pointer]:
+        - /url: /hall
+      - link "ACERCA DE" [ref=f1e16] [cursor=pointer]:
+        - /url: /about
+      - link "Iniciar Sesión" [ref=f1e17] [cursor=pointer]:
+        - /url: /auth
+      - generic [ref=f1e18]: CRÉDITOS · 03
+    - generic [ref=f1e19]: CRÉDITOS · 03
+    - link "Iniciar Sesión" [ref=f1e22] [cursor=pointer]:
+      - /url: /auth
+  - main [ref=f1e23]:
+    - generic [ref=f1e24]:
+      - generic [ref=f1e25]:
+        - heading "ARCADE VAULT" [level=1] [ref=f1e26]
+        - generic [ref=f1e27]: INSERTA UNA MONEDA PARA JUGAR _
+      - generic [ref=f1e28]:
+        - generic [ref=f1e29]:
+          - generic [ref=f1e30]: ⌕
+          - textbox "Buscar un juego por nombre…" [ref=f1e31]
+        - generic [ref=f1e32]:
+          - button "TODOS" [ref=f1e33] [cursor=pointer]
+          - button "ARCADE" [ref=f1e34] [cursor=pointer]
+          - button "PUZZLE" [ref=f1e35] [cursor=pointer]
+          - button "SHOOTER" [ref=f1e36] [cursor=pointer]
+          - button "VERSUS" [ref=f1e37] [cursor=pointer]
+      - generic [ref=f1e38]:
+        - generic [ref=f1e39] [cursor=pointer]:
+          - generic [ref=f1e40]: ARCADE
+          - generic [ref=f1e43]:
+            - generic [ref=f1e44]: BLOQUE BUSTER
+            - generic [ref=f1e45]: Rebota la pelota y destruye muros de neón.
+            - generic [ref=f1e46]:
+              - generic [ref=f1e47]:
+                - generic [ref=f1e48]: MEJOR PUNTUACIÓN
+                - generic [ref=f1e49]: "28.450"
+              - button "JUGAR" [ref=f1e50]
+        - generic [ref=f1e51] [cursor=pointer]:
+          - generic [ref=f1e52]: PUZZLE
+          - generic [ref=f1e55]:
+            - generic [ref=f1e56]: CAÍDA
+            - generic [ref=f1e57]: Encaja las piezas antes de que el techo te aplaste.
+            - generic [ref=f1e58]:
+              - generic [ref=f1e59]:
+                - generic [ref=f1e60]: MEJOR PUNTUACIÓN
+                - generic [ref=f1e61]: "184.220"
+              - button "JUGAR" [ref=f1e62]
+        - generic [ref=f1e63] [cursor=pointer]:
+          - generic [ref=f1e64]: ARCADE
+          - generic [ref=f1e67]:
+            - generic [ref=f1e68]: SERPENTINA
+            - generic [ref=f1e69]: Crece sin morder tu propia cola.
+            - generic [ref=f1e70]:
+              - generic [ref=f1e71]:
+                - generic [ref=f1e72]: MEJOR PUNTUACIÓN
+                - generic [ref=f1e73]: "7820"
+              - button "JUGAR" [ref=f1e74]
+        - generic [ref=f1e75] [cursor=pointer]:
+          - generic [ref=f1e76]:
+            - generic [ref=f1e77]: •••
+            - generic [ref=f1e78]: ARCADE
+          - generic [ref=f1e79]:
+            - generic [ref=f1e80]: GLOTÓN
+            - generic [ref=f1e81]: Devora puntos y escapa de los fantasmas.
+            - generic [ref=f1e82]:
+              - generic [ref=f1e83]:
+                - generic [ref=f1e84]: MEJOR PUNTUACIÓN
+                - generic [ref=f1e85]: "96.400"
+              - button "JUGAR" [ref=f1e86]
+        - generic [ref=f1e87] [cursor=pointer]:
+          - generic [ref=f1e88]: SHOOTER
+          - generic [ref=f1e91]:
+            - generic [ref=f1e92]: INVASORES
+            - generic [ref=f1e93]: Defiende el planeta de filas alienígenas.
+            - generic [ref=f1e94]:
+              - generic [ref=f1e95]:
+                - generic [ref=f1e96]: MEJOR PUNTUACIÓN
+                - generic [ref=f1e97]: "54.190"
+              - button "JUGAR" [ref=f1e98]
+        - generic [ref=f1e99] [cursor=pointer]:
+          - generic [ref=f1e100]:
+            - generic [ref=f1e101]: ▲
+            - generic [ref=f1e102]: SHOOTER
+          - generic [ref=f1e103]:
+            - generic [ref=f1e104]: ROCAS
+            - generic [ref=f1e105]: Pulveriza asteroides en gravedad cero.
+            - generic [ref=f1e106]:
+              - generic [ref=f1e107]:
+                - generic [ref=f1e108]: MEJOR PUNTUACIÓN
+                - generic [ref=f1e109]: "41.200"
+              - button "JUGAR" [ref=f1e110]
+        - generic [ref=f1e111] [cursor=pointer]:
+          - generic [ref=f1e112]: ARCADE
+          - generic [ref=f1e115]:
+            - generic [ref=f1e116]: RANARIA
+            - generic [ref=f1e117]: Cruza la autopista de pixeles.
+            - generic [ref=f1e118]:
+              - generic [ref=f1e119]:
+                - generic [ref=f1e120]: MEJOR PUNTUACIÓN
+                - generic [ref=f1e121]: "18.900"
+              - button "JUGAR" [ref=f1e122]
+        - generic [ref=f1e123] [cursor=pointer]:
+          - generic [ref=f1e124]: VERSUS
+          - generic [ref=f1e127]:
+            - generic [ref=f1e128]: DUELO PIXEL
+            - generic [ref=f1e129]: Dos paletas. Una pelota. Reflejos máximos.
+            - generic [ref=f1e130]:
+              - generic [ref=f1e131]:
+                - generic [ref=f1e132]: MEJOR PUNTUACIÓN
+                - generic [ref=f1e133]: "24"
+              - button "JUGAR" [ref=f1e134]
+  - contentinfo [ref=f1e135]: © 2026 ARCADE VAULT · HECHO CON PIXELES Y NEÓN · v2.6.0
+  - button "Open Next.js Dev Tools" [ref=f1e141] [cursor=pointer]
