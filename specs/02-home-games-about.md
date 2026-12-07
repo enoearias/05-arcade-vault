@@ -1,6 +1,6 @@
 # Home Page + /games + About
 
-**Estado:** Aprobado
+**Estado:** Implementado
 **Depende de:** SPEC 01
 **Fecha:** 2026-12-07
 **Objetivo:** Añadir página de inicio y sobre nosotros, mover la biblioteca a `/games`, y renombrar la ruta `/game/[id]` a `/games/[id]`.
