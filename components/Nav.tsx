@@ -12,15 +12,19 @@ interface NavProps {
 
 function NavLinks({ open, close }: { open: boolean; close: () => void }) {
   const pathname = usePathname();
-  const isLib = pathname === "/" || pathname.startsWith("/game");
-  const isHall = pathname === "/hall";
-  const isAuth = pathname === "/auth";
+  const isHome  = pathname === "/";
+  const isGames = pathname === "/games" || pathname.startsWith("/games/");
+  const isHall  = pathname === "/hall";
+  const isAbout = pathname === "/about";
+  const isAuth  = pathname === "/auth";
 
   return (
     <>
       <div className="links">
-        <Link href="/" className={isLib ? "active" : ""}>Biblioteca</Link>
-        <Link href="/hall" className={isHall ? "active" : ""}>Salón de la Fama</Link>
+        <Link href="/"      className={isHome  ? "active" : ""}>HOME</Link>
+        <Link href="/games" className={isGames ? "active" : ""}>GAMES</Link>
+        <Link href="/hall"  className={isHall  ? "active" : ""}>SALÓN DE LA FAMA</Link>
+        <Link href="/about" className={isAbout ? "active" : ""}>ACERCA DE</Link>
       </div>
       <div
         className={"av-mobile-backdrop" + (open ? " open" : "")}
@@ -30,9 +34,11 @@ function NavLinks({ open, close }: { open: boolean; close: () => void }) {
         <div className="pixel neon-cyan" style={{ fontSize: 11, marginBottom: 16 }}>
           MENÚ
         </div>
-        <Link href="/" className={isLib ? "active" : ""} onClick={close}>Biblioteca</Link>
-        <Link href="/hall" className={isHall ? "active" : ""} onClick={close}>Salón de la Fama</Link>
-        <Link href="/auth" className={isAuth ? "active" : ""} onClick={close}>Iniciar Sesión</Link>
+        <Link href="/"      className={isHome  ? "active" : ""} onClick={close}>HOME</Link>
+        <Link href="/games" className={isGames ? "active" : ""} onClick={close}>GAMES</Link>
+        <Link href="/hall"  className={isHall  ? "active" : ""} onClick={close}>SALÓN DE LA FAMA</Link>
+        <Link href="/about" className={isAbout ? "active" : ""} onClick={close}>ACERCA DE</Link>
+        <Link href="/auth"  className={isAuth  ? "active" : ""} onClick={close}>Iniciar Sesión</Link>
         <div style={{ flex: 1 }} />
         <div className="pixel" style={{ fontSize: 9, color: "var(--ink-faint)", letterSpacing: "0.16em" }}>
           CRÉDITOS · 03

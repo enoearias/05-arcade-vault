@@ -34,7 +34,7 @@ export default function GameCard({ game }: { game: Game }) {
       className="card"
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      onClick={() => router.push(`/game/${game.id}`)}
+      onClick={() => router.push(`/games/${game.id}`)}
     >
       <div className="cover">
         <div className={"cover-bg " + game.cover} />
@@ -52,7 +52,7 @@ export default function GameCard({ game }: { game: Game }) {
             className={btnClass}
             onClick={(e) => {
               e.stopPropagation();
-              router.push(`/game/${game.id}`);
+              router.push(`/games/${game.id}`);
             }}
           >
             JUGAR
