@@ -1,0 +1,60 @@
+- generic [active] [ref=e1]:
+  - navigation [ref=e2]:
+    - link "ARCADE VAULT" [ref=e3] [cursor=pointer]:
+      - /url: /
+    - generic [ref=e6]:
+      - link "HOME" [ref=e7] [cursor=pointer]:
+        - /url: /
+      - link "GAMES" [ref=e8] [cursor=pointer]:
+        - /url: /games
+      - link "SALÓN DE LA FAMA" [ref=e9] [cursor=pointer]:
+        - /url: /hall
+      - link "ACERCA DE" [ref=e10] [cursor=pointer]:
+        - /url: /about
+    - complementary [ref=e11]:
+      - generic [ref=e12]: MENÚ
+      - link "HOME" [ref=e13] [cursor=pointer]:
+        - /url: /
+      - link "GAMES" [ref=e14] [cursor=pointer]:
+        - /url: /games
+      - link "SALÓN DE LA FAMA" [ref=e15] [cursor=pointer]:
+        - /url: /hall
+      - link "ACERCA DE" [ref=e16] [cursor=pointer]:
+        - /url: /about
+      - link "Iniciar Sesión" [ref=e17] [cursor=pointer]:
+        - /url: /auth
+      - generic [ref=e18]: CRÉDITOS · 03
+    - generic [ref=e19]: CRÉDITOS · 03
+    - link "Iniciar Sesión" [ref=e22] [cursor=pointer]:
+      - /url: /auth
+  - main [ref=e23]:
+    - generic [ref=e24]:
+      - generic [ref=e25]:
+        - generic [ref=e26]: ▸ ACERCA DE
+        - heading "ACERCA DE ARCADE VAULT" [level=1] [ref=e27]
+        - paragraph [ref=e28]: ARCADE VAULT nació del amor por los videojuegos clásicos. Nuestra misión es preservar y celebrar los arcades que definieron una generación, haciéndolos accesibles para todos, en cualquier lugar y sin costo.
+        - generic [ref=e29]:
+          - generic [ref=e30]: HECHO CON ❤️ PARA JUGADORES
+          - generic [ref=e45]: JUEGOS EN HTML — CORREN EN CUALQUIER NAVEGADOR
+          - generic [ref=e57]: PROYECTO EN CONSTANTE CRECIMIENTO
+      - generic [ref=e97]:
+        - generic [ref=e98]:
+          - generic [ref=e99]: ▸ CONTACTO
+          - heading "CONTÁCTANOS" [level=2] [ref=e100]
+          - paragraph [ref=e101]: ¿Tienes alguna sugerencia, quieres proponer un juego, o simplemente quieres saludar? Escríbenos.
+          - generic [ref=e102]:
+            - generic [ref=e103]: RESPUESTA EN 24-48H
+            - generic [ref=e105]: SUGERENCIAS BIENVENIDAS
+            - generic [ref=e107]: SIN SPAM, JAMÁS
+        - generic [ref=e109]:
+          - generic [ref=e110]:
+            - generic [ref=e111]: NOMBRE
+            - textbox "px_kai" [ref=e112]
+          - generic [ref=e113]:
+            - generic [ref=e114]: CORREO ELECTRÓNICO
+            - textbox "jugador@vault.gg" [ref=e115]
+          - generic [ref=e116]:
+            - generic [ref=e117]: MENSAJE
+            - textbox "Cuéntanos qué tienes en mente…" [ref=e118]
+          - button "▶ ENVIAR MENSAJE" [ref=e119] [cursor=pointer]
+  - contentinfo [ref=e120]: © 2026 ARCADE VAULT · HECHO CON PIXELES Y NEÓN · v2.6.0
