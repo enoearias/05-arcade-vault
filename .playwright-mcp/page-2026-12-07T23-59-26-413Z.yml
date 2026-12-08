@@ -1,0 +1,58 @@
+- generic [active] [ref=f1e1]:
+  - navigation [ref=f1e2]:
+    - link "ARCADE VAULT" [ref=f1e3] [cursor=pointer]:
+      - /url: /
+    - generic [ref=f1e6]:
+      - link "HOME" [ref=f1e7] [cursor=pointer]:
+        - /url: /
+      - link "GAMES" [ref=f1e8] [cursor=pointer]:
+        - /url: /games
+      - link "SALÓN DE LA FAMA" [ref=f1e9] [cursor=pointer]:
+        - /url: /hall
+      - link "ACERCA DE" [ref=f1e10] [cursor=pointer]:
+        - /url: /about
+    - complementary [ref=f1e11]:
+      - generic [ref=f1e12]: MENÚ
+      - link "HOME" [ref=f1e13] [cursor=pointer]:
+        - /url: /
+      - link "GAMES" [ref=f1e14] [cursor=pointer]:
+        - /url: /games
+      - link "SALÓN DE LA FAMA" [ref=f1e15] [cursor=pointer]:
+        - /url: /hall
+      - link "ACERCA DE" [ref=f1e16] [cursor=pointer]:
+        - /url: /about
+      - link "Iniciar Sesión" [ref=f1e17] [cursor=pointer]:
+        - /url: /auth
+      - generic [ref=f1e18]: CRÉDITOS · 03
+    - generic [ref=f1e19]: CRÉDITOS · 03
+    - link "Iniciar Sesión" [ref=f1e22] [cursor=pointer]:
+      - /url: /auth
+  - main [ref=f1e23]:
+    - generic [ref=f1e24]:
+      - generic [ref=f1e25]:
+        - generic [ref=f1e26]: ▸ ACERCA DE
+        - heading "ACERCA DE ARCADE VAULT" [level=1] [ref=f1e27]
+        - paragraph [ref=f1e28]: ARCADE VAULT nació del amor por los videojuegos clásicos. Nuestra misión es preservar y celebrar los arcades que definieron una generación, haciéndolos accesibles para todos, en cualquier lugar y sin costo.
+        - generic [ref=f1e29]:
+          - generic [ref=f1e30]: HECHO CON ❤️ PARA JUGADORES
+          - generic [ref=f1e45]: JUEGOS EN HTML — CORREN EN CUALQUIER NAVEGADOR
+          - generic [ref=f1e57]: PROYECTO EN CONSTANTE CRECIMIENTO
+      - generic [ref=f1e97]:
+        - generic [ref=f1e98]:
+          - generic [ref=f1e99]: ▸ CONTACTO
+          - heading "CONTÁCTANOS" [level=2] [ref=f1e100]
+          - paragraph [ref=f1e101]: ¿Tienes alguna sugerencia, quieres proponer un juego, o simplemente quieres saludar? Escríbenos.
+          - generic [ref=f1e102]:
+            - generic [ref=f1e103]: RESPUESTA EN 24-48H
+            - generic [ref=f1e105]: SUGERENCIAS BIENVENIDAS
+            - generic [ref=f1e107]: SIN SPAM, JAMÁS
+        - generic [ref=f1e110]:
+          - generic [ref=f1e130]: VAULT-OS // TERMINAL
+          - generic [ref=f1e135]:
+            - generic [ref=f1e136]: vault@arcade:~$ ./send_message --to=team
+            - generic [ref=f1e137]: "[OK] Conectando con servidor…"
+            - generic [ref=f1e138]: "> ERROR: RESEND_API_KEY inválida_"
+            - button "REINTENTAR" [ref=f1e140] [cursor=pointer]
+  - contentinfo [ref=f1e120]: © 2026 ARCADE VAULT · HECHO CON PIXELES Y NEÓN · v2.6.0
+  - button "Open Next.js Dev Tools" [ref=f1e126] [cursor=pointer]
+  - alert [ref=f1e141]

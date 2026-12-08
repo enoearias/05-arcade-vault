@@ -56,15 +56,35 @@ export default function AboutPage() {
   const [form, setForm] = useState({ name: "", email: "", msg: "" });
   const [sent, setSent] = useState<string | null>(null);
   const [shake, setShake] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.email.trim() || !form.msg.trim()) {
       setShake(true);
       setTimeout(() => setShake(false), 400);
       return;
     }
-    setSent(form.name.trim());
+    setSending(true);
+    setSendError(null);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: form.name, email: form.email, msg: form.msg }),
+      });
+      const data = await res.json() as { ok: boolean; error?: string };
+      if (data.ok) {
+        setSent(form.name.trim());
+      } else {
+        setSendError(data.error ?? "Error desconocido");
+      }
+    } catch {
+      setSendError("No se pudo conectar con el servidor");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -122,7 +142,51 @@ export default function AboutPage() {
           </div>
 
           <form className={"contact-form" + (shake ? " shake" : "")} onSubmit={onSubmit}>
-            {!sent ? (
+            {sent ? (
+              <div className="terminal-success">
+                <div className="term-bar">
+                  <span className="dot r" /><span className="dot y" /><span className="dot g" />
+                  <span className="term-title">VAULT-OS // TERMINAL</span>
+                </div>
+                <div className="term-body">
+                  <div className="line"><span className="prompt">vault@arcade:~$</span> ./send_message --to=team</div>
+                  <div className="line dim">[OK] Conectando con servidor…</div>
+                  <div className="line dim">[OK] Validando contenido…</div>
+                  <div className="line dim">[OK] Transmitiendo paquete…</div>
+                  <div className="line success">&gt; MENSAJE RECIBIDO. TE RESPONDEREMOS PRONTO. GRACIAS, {sent.toUpperCase()}.<span className="caret">_</span></div>
+                  <div style={{ marginTop: 18 }}>
+                    <button
+                      className="btn ghost"
+                      type="button"
+                      onClick={() => { setSent(null); setForm({ name: "", email: "", msg: "" }); }}
+                    >
+                      ENVIAR OTRO MENSAJE
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : sendError ? (
+              <div className="terminal-success">
+                <div className="term-bar">
+                  <span className="dot r" /><span className="dot y" /><span className="dot g" />
+                  <span className="term-title">VAULT-OS // TERMINAL</span>
+                </div>
+                <div className="term-body">
+                  <div className="line"><span className="prompt">vault@arcade:~$</span> ./send_message --to=team</div>
+                  <div className="line dim">[OK] Conectando con servidor…</div>
+                  <div className="line" style={{ color: "var(--magenta)" }}>&gt; ERROR: {sendError}<span className="caret">_</span></div>
+                  <div style={{ marginTop: 18 }}>
+                    <button
+                      className="btn ghost"
+                      type="button"
+                      onClick={() => setSendError(null)}
+                    >
+                      REINTENTAR
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
               <>
                 <div className="field">
                   <label>NOMBRE</label>
@@ -150,31 +214,10 @@ export default function AboutPage() {
                     placeholder="Cuéntanos qué tienes en mente…"
                   />
                 </div>
-                <button className="btn xl press" type="submit" style={{ width: "100%" }}>▶&nbsp; ENVIAR MENSAJE</button>
+                <button className="btn xl press" type="submit" style={{ width: "100%" }} disabled={sending}>
+                  {sending ? "▶  ENVIANDO…" : "▶  ENVIAR MENSAJE"}
+                </button>
               </>
-            ) : (
-              <div className="terminal-success">
-                <div className="term-bar">
-                  <span className="dot r" /><span className="dot y" /><span className="dot g" />
-                  <span className="term-title">VAULT-OS // TERMINAL</span>
-                </div>
-                <div className="term-body">
-                  <div className="line"><span className="prompt">vault@arcade:~$</span> ./send_message --to=team</div>
-                  <div className="line dim">[OK] Conectando con servidor…</div>
-                  <div className="line dim">[OK] Validando contenido…</div>
-                  <div className="line dim">[OK] Transmitiendo paquete…</div>
-                  <div className="line success">&gt; MENSAJE RECIBIDO. TE RESPONDEREMOS PRONTO. GRACIAS, {sent.toUpperCase()}.<span className="caret">_</span></div>
-                  <div style={{ marginTop: 18 }}>
-                    <button
-                      className="btn ghost"
-                      type="button"
-                      onClick={() => { setSent(null); setForm({ name: "", email: "", msg: "" }); }}
-                    >
-                      ENVIAR OTRO MENSAJE
-                    </button>
-                  </div>
-                </div>
-              </div>
             )}
           </form>
         </div>
