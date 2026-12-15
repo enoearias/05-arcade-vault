@@ -1,6 +1,6 @@
 # Integración de Supabase
 
-**Estado:** Aprobado
+**Estado:** Implementado
 **Depende de:** SPEC 01
 **Fecha:** 2026-12-15
 **Objetivo:** Instalar el cliente de Supabase, configurar las variables de entorno y exponer un cliente singleton server-side en `lib/supabase.ts` listo para ser usado en futuros specs.
@@ -74,13 +74,13 @@ Sin modelos nuevos en este spec. No se crean tablas. Solo infraestructura de con
 
 ## Criterios de aceptación
 
-- [ ] `npm install @supabase/supabase-js` completa sin errores
-- [ ] `lib/supabase.ts` existe y exporta `supabase`
-- [ ] `.env.template` contiene `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`
-- [ ] `GET /api/supabase-health` devuelve `{ ok: true }` con las credenciales correctas
-- [ ] `GET /api/supabase-health` devuelve `{ ok: false }` si las credenciales son inválidas (verificación de error handling)
-- [ ] La app compila y arranca sin errores (`npm run dev`)
-- [ ] Ningún componente client-side importa directamente `lib/supabase.ts`
+- [x] `npm install @supabase/supabase-js` completa sin errores
+- [x] `lib/supabase.ts` existe y exporta `supabase`
+- [x] `.env.template` contiene `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`
+- [x] `GET /api/supabase-health` devuelve `{ ok: true }` con las credenciales correctas
+- [x] `GET /api/supabase-health` devuelve `{ ok: false }` si las credenciales son inválidas (verificación de error handling)
+- [x] La app compila y arranca sin errores (`npm run dev`)
+- [x] Ningún componente client-side importa directamente `lib/supabase.ts`
 
 ---
 
