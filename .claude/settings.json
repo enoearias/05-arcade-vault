@@ -1,0 +1,24 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NonInteractive -c \"$d = $input | ConvertFrom-Json; $f = $d.tool_input.file_path; Set-Location 'C:/Users/enoea/Desktop/ClaudeCode/05-arcade-vault'; npx prettier --write $f 2>$null; if ($f -match '\\.(tsx?|jsx?|mjs|cjs)$') { npx eslint --fix $f 2>$null }; (Get-Content $f | Where-Object { $_.Trim() -ne '' }) | Set-Content $f -Encoding utf8\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NonInteractive -c \"$d = $input | ConvertFrom-Json; $f = $d.tool_input.file_path; Set-Location 'C:/Users/enoea/Desktop/ClaudeCode/05-arcade-vault'; npx prettier --write $f 2>$null; if ($f -match '\\.(tsx?|jsx?|mjs|cjs)$') { npx eslint --fix $f 2>$null }; (Get-Content $f | Where-Object { $_.Trim() -ne '' }) | Set-Content $f -Encoding utf8\""
+          }
+        ]
+      }
+    ]
+  }
+}
