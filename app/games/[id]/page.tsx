@@ -51,7 +51,7 @@ export default async function DetallePage({ params }: PageProps<"/games/[id]">) 
             </div>
           </div>
           <div className="detail-actions">
-            <Link href={`/games/${game.id}/play`} className="btn xl pulse">
+            <Link href={game.href ?? `/games/${game.id}/play`} className="btn xl pulse">
               ▶&nbsp; JUGAR AHORA
             </Link>
             <Link href="/games" className="btn ghost lg">
