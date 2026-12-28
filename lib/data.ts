@@ -8,6 +8,7 @@ export interface Game {
   color: "cyan" | "magenta" | "green" | "yellow";
   best: number;
   plays: string;
+  href?: string;
 }
 
 export interface ScoreRow {
@@ -86,7 +87,7 @@ export const GAMES: Game[] = [
   },
   {
     id: "rocas",
-    title: "ROCAS",
+    title: "ASTEROIDS",
     short: "Pulveriza asteroides en gravedad cero.",
     long: "Tu nave triangular flota en vacío absoluto. Dispara y rota para dividir rocas en fragmentos cada vez más pequeños. Cuidado con los OVNIs en el horizonte.",
     cat: "SHOOTER",
@@ -94,6 +95,7 @@ export const GAMES: Game[] = [
     color: "yellow",
     best: 41200,
     plays: "15.6K",
+    href: "/games/asteroids",
   },
   {
     id: "ranaria",
