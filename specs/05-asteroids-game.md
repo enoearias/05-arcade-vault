@@ -1,6 +1,6 @@
 # Juego Asteroids en la app Next.js
 
-**Estado:** Aprobado
+**Estado:** Implementado
 **Depende de:** SPEC 01, SPEC 04
 **Fecha:** 2026-12-16
 **Objetivo:** Portar el juego Asteroids de `references/started-games/02-asteroids/` a `/games/asteroids` como componente React client, con pantalla intro/game-over y guardado de score + nombre en Supabase.
