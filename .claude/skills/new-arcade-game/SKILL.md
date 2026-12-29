@@ -58,6 +58,10 @@ Marcar el spec `Estado: Implementado`, tildar criterios cumplidos, resumir al us
 
 ## Trampas conocidas
 
+- **CSS modules no funcionan** (`next.config.ts` pasa todo `*.css` por el loader de Tailwind y exporta global). Usar un `.css` normal importado desde el componente, con clases prefijadas (`tt-`) para no colisionar; nunca editar `globals.css` con Edit/Write (el hook de prettier reformatea el archivo entero).
+- **Juegos grandes**: separar `engine.ts` (lógica + canvas, sin React, con callbacks `onHud/onStatus/onGameOver`) de `<Name>Game.tsx` (HUD/menús).
+- **Foco en botones**: hacer `blur()` tras clicar botones del HUD (y en el motor al recibir teclas de juego) o Espacio/Enter los reactivan.
+- **ESLint `react-hooks/set-state-in-effect`**: leer `localStorage` dentro de `queueMicrotask` en el efecto de montaje.
 - **Enter en la intro**: llamar `e.preventDefault()`, o activa el link/botón con foco y navega fuera de la página.
 
 - **Cleanup del `useEffect`**: `cancelAnimationFrame` + `removeEventListener` (con las mismas opciones `capture`) o quedan handlers duplicados en StrictMode.

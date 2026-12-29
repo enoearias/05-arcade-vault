@@ -102,3 +102,25 @@ Puntuación: `[0,100,300,500,800] × nivel`; nivel = `floor(lines/10)+1`; `dropI
 - **Dos canvas**: `drawNext` necesita el ctx del canvas "next"; pasar ctx explícito en vez de `_ctx` global.
 - **Reanudar tras pausa**: sin resetear `lastTime`, `dt` enorme provoca caída instantánea.
 - **Tamaño**: canvas 300×600 en layout CRT puede exceder viewport bajo; aceptado (scaling fuera de scope).
+
+---
+
+## Adenda — versión extendida (referencia: `enoearias/claude-tetris`)
+
+Se reemplaza el Tetris básico por la versión con extras del repo de referencia.
+
+**Incluye:** 6 modos (Clásico, Sprint 40, Basura, Tablero fijo, Invisible, Rotación inversa), hold, cola de próximas piezas, piezas especiales (tuerca, `+`, U, Y, 1×1 de premio), combos / B2B / T-spin / Perfect Clear, power-ups (bomba, rayo, tinte, gravedad, congelar), barra de energía + 5 habilidades, menú de pausa (reanudar, reiniciar, controles, nivel inicial), sonido WebAudio (`M`) y 4 skins (Retro, Neon, Pastel, Pixel art; botón en el HUD, se guarda en `localStorage`).
+
+**Arquitectura:** `components/games/tetris/engine.ts` (lógica + canvas, sin React) · `TetrisGame.tsx` (HUD, menús, game over, guardado) · `tetris.css` (CSS global con prefijo `tt-`; los CSS modules no funcionan porque `next.config.ts` pasa todo `*.css` por el loader de Tailwind).
+
+**Decisiones**
+
+| Decisión | Elegida | Descartada | Razón |
+|---|---|---|---|
+| Skin PantherLAB (logo, colores, fuentes) | No portada | Incluirla como skin por defecto | Es marca de un tercero; el Vault tiene su identidad. Skin por defecto: Retro |
+| Tema claro/oscuro | No portado | Portar toggle | El Vault ya es oscuro |
+| Records locales (`localStorage`) | Sustituidos por `scores` en Supabase (`POST /api/scores/caida`) | Mantener ambos | Un solo leaderboard, visible en `/hall` |
+| Score de todos los modos | Se guarda en el mismo `game_id` `caida` | Solo modo Clásico | Simple; el modo se muestra en el modal pero no se persiste (pendiente si se quiere ranking por modo) |
+| Nombre del jugador | 3 caracteres | 12 del original | Regla de la API (SPEC 05) |
+
+**Pendiente de verificar a mano:** habilidades (E con barra llena), power-ups, modos Basura/Fijo/Invisible/Inverso, victoria en Sprint.

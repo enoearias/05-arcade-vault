@@ -2,356 +2,240 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import {
+  ABILITIES,
+  MAX_START_LEVEL,
+  MODES,
+  SKIN_NAMES,
+  SKIN_ORDER,
+  createTetrisEngine,
+  type Engine,
+  type EngineStatus,
+  type GameResult,
+  type Hud,
+  type ModeId,
+  type SkinId,
+} from './engine'
+import './tetris.css'
 
 const GAME_ID = 'caida'
-const COLS = 10
-const ROWS = 20
-const BLOCK = 30
-const NEXT_SIZE = 120
-const GRID_LINE = 'rgba(255,255,255,0.06)'
+const SKIN_KEY = 'tetris-skin'
+const MUTE_KEY = 'tetris-muted'
+const LEVEL_KEY = 'tetris-start-level'
 
-const COLORS: (string | null)[] = [
-  null,
-  '#4dd0e1', // I
-  '#ffd54f', // O
-  '#ba68c8', // T
-  '#81c784', // S
-  '#e57373', // Z
-  '#90caf9', // J
-  '#ffb74d', // L
-  '#9e9e9e', // N (tuerca)
+const MODE_IDS = Object.keys(MODES) as ModeId[]
+
+const EMPTY_HUD: Hud = {
+  score: 0,
+  lines: 0,
+  level: 1,
+  combo: 0,
+  modeName: MODES.clasico.name,
+  objective: 'Sin límite',
+  status: [],
+  energy: 0,
+  holdLocked: false,
+  holdCharges: 0,
+  queueReveal: 0,
+  b2b: false,
+  canUndo: false,
+}
+
+const PAUSE_OPTIONS = [
+  { id: 'resume', name: 'Reanudar', desc: 'Volver al juego' },
+  { id: 'restart', name: 'Reiniciar', desc: 'Nueva partida en el modo actual' },
+  { id: 'controls', name: 'Ver controles', desc: 'Lista de teclas' },
+  { id: 'level', name: 'Nivel inicial', desc: '← → para cambiar · próxima partida' },
+] as const
+
+const CONTROL_KEYS: [string, string][] = [
+  ['← →', 'mover'],
+  ['↑ / X', 'rotar horario'],
+  ['Z', 'rotar antihorario'],
+  ['↓', 'bajar'],
+  ['Espacio', 'caída rápida'],
+  ['C / Shift', 'guardar pieza'],
+  ['E', 'habilidades (energía llena)'],
+  ['P / Esc', 'pausa'],
+  ['M', 'sonido'],
 ]
 
-const PIECES: number[][][] = [
-  [],
-  [[0, 0, 0, 0], [1, 1, 1, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
-  [[2, 2], [2, 2]],
-  [[0, 3, 0], [3, 3, 3], [0, 0, 0]],
-  [[0, 4, 4], [4, 4, 0], [0, 0, 0]],
-  [[5, 5, 0], [0, 5, 5], [0, 0, 0]],
-  [[6, 0, 0], [6, 6, 6], [0, 0, 0]],
-  [[0, 0, 7], [7, 7, 7], [0, 0, 0]],
-  [[8, 8, 8], [8, 0, 8], [8, 8, 8]],
-]
-
-const LINE_SCORES = [0, 100, 300, 500, 800]
-const GAME_KEYS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowDown', 'ArrowUp', 'Space'])
-
-type Piece = { type: number; shape: number[][]; x: number; y: number }
-
-function createBoard(): number[][] {
-  return Array.from({ length: ROWS }, () => new Array(COLS).fill(0))
-}
-
-function randomPiece(): Piece {
-  const type = Math.floor(Math.random() * 8) + 1
-  const shape = PIECES[type].map(row => [...row])
-  return { type, shape, x: Math.floor(COLS / 2) - Math.floor(shape[0].length / 2), y: 0 }
-}
-
-function rotateCW(shape: number[][]): number[][] {
-  const rows = shape.length
-  const cols = shape[0].length
-  const result = Array.from({ length: cols }, () => new Array(rows).fill(0))
-  for (let r = 0; r < rows; r++)
-    for (let c = 0; c < cols; c++) result[c][rows - 1 - r] = shape[r][c]
-  return result
-}
-
-function drawBlock(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  colorIndex: number,
-  size: number,
-  alpha = 1
-) {
-  if (!colorIndex) return
-  ctx.globalAlpha = alpha
-  ctx.fillStyle = COLORS[colorIndex]!
-  ctx.fillRect(x * size + 1, y * size + 1, size - 2, size - 2)
-  ctx.fillStyle = 'rgba(255,255,255,0.12)'
-  ctx.fillRect(x * size + 1, y * size + 1, size - 2, 4)
-  ctx.globalAlpha = 1
+const boardSkinClass: Record<SkinId, string> = {
+  retro: '',
+  neon: 'tt-boardNeon',
+  pastel: 'tt-boardPastel',
+  pixel: 'tt-boardPixel',
 }
 
 export default function TetrisGame() {
   const router = useRouter()
   const boardRef = useRef<HTMLCanvasElement>(null)
   const nextRef = useRef<HTMLCanvasElement>(null)
-  const [screen, setScreen] = useState<'intro' | 'playing' | 'gameover'>('intro')
+  const holdRef = useRef<HTMLCanvasElement>(null)
+  const queueRef = useRef<HTMLCanvasElement>(null)
+  const engineRef = useRef<Engine | null>(null)
 
-  const [displayScore, setDisplayScore] = useState(0)
-  const [displayLines, setDisplayLines] = useState(0)
-  const [displayLevel, setDisplayLevel] = useState(1)
-
-  const [paused, setPaused] = useState(false)
+  const [status, setStatus] = useState<EngineStatus>('idle')
+  const [hud, setHud] = useState<Hud>(EMPTY_HUD)
+  const [result, setResult] = useState<GameResult | null>(null)
+  const [showModes, setShowModes] = useState(true)
+  const [lastMode, setLastMode] = useState<ModeId>('clasico')
+  const [skin, setSkin] = useState<SkinId>('retro')
+  const [muted, setMuted] = useState(false)
+  const [startLevel, setStartLevel] = useState(1)
+  const [pauseSel, setPauseSel] = useState(0)
+  const [pauseView, setPauseView] = useState<'main' | 'controls'>('main')
   const [playerName, setPlayerName] = useState('')
   const [saved, setSaved] = useState(false)
+  const [saving, setSaving] = useState(false)
 
-  const pausedRef = useRef(false)
+  const startLevelRef = useRef(1)
   useEffect(() => {
-    pausedRef.current = paused
-  }, [paused])
+    startLevelRef.current = startLevel
+  }, [startLevel])
 
-  const resetUi = () => {
-    setDisplayScore(0)
-    setDisplayLines(0)
-    setDisplayLevel(1)
-    setPaused(false)
-    setSaved(false)
-    setPlayerName('')
+  // Motor: se crea una vez; el cleanup quita el listener de teclado y el rAF
+  useEffect(() => {
+    const engine = createTetrisEngine({
+      board: boardRef.current!,
+      next: nextRef.current!,
+      hold: holdRef.current!,
+      queue: queueRef.current!,
+      onHud: setHud,
+      onStatus: s => {
+        setStatus(s)
+        if (s === 'paused') {
+          setPauseSel(0)
+          setPauseView('main')
+        }
+      },
+      onGameOver: r => {
+        setResult(r)
+        setPlayerName('')
+        setSaved(false)
+      },
+      onMute: m => {
+        setMuted(m)
+        try { localStorage.setItem(MUTE_KEY, m ? '1' : '0') } catch { /* sin almacenamiento */ }
+      },
+    })
+    engineRef.current = engine
+
+    // Preferencias guardadas: solo existen en cliente, se aplican tras montar
+    queueMicrotask(() => {
+      try {
+        const s = localStorage.getItem(SKIN_KEY) as SkinId | null
+        if (s && SKIN_ORDER.includes(s)) {
+          setSkin(s)
+          engine.setSkin(s)
+        }
+        const m = localStorage.getItem(MUTE_KEY) === '1'
+        setMuted(m)
+        engine.setMuted(m)
+        const lv = parseInt(localStorage.getItem(LEVEL_KEY) ?? '', 10)
+        if (lv >= 1 && lv <= MAX_START_LEVEL) setStartLevel(lv)
+      } catch { /* sin almacenamiento */ }
+    })
+
+    return () => {
+      engine.destroy()
+      engineRef.current = null
+    }
+  }, [])
+
+  const begin = (mode: ModeId) => {
+    setLastMode(mode)
+    setShowModes(false)
+    setResult(null)
+    engineRef.current?.start(mode, startLevelRef.current)
   }
 
-  // Intro: Enter inicia
+  const changeStartLevel = (n: number) => {
+    const v = Math.min(MAX_START_LEVEL, Math.max(1, n))
+    setStartLevel(v)
+    try { localStorage.setItem(LEVEL_KEY, String(v)) } catch { /* sin almacenamiento */ }
+  }
+
+  const activatePause = (id: (typeof PAUSE_OPTIONS)[number]['id']) => {
+    if (id === 'resume') engineRef.current?.togglePause()
+    else if (id === 'restart') engineRef.current?.restart(startLevelRef.current)
+    else if (id === 'controls') setPauseView('controls')
+  }
+
+  // Teclado de los menús (el motor gestiona el juego)
   useEffect(() => {
-    if (screen !== 'intro') return
     function onKey(e: KeyboardEvent) {
-      if (e.code === 'Enter') {
-        e.preventDefault()
-        resetUi()
-        setScreen('playing')
+      if (e.target instanceof Element && e.target.matches('input, textarea')) return
+      if (showModes && status !== 'playing') {
+        if (e.code === 'Enter') {
+          e.preventDefault()
+          begin(lastMode)
+          return
+        }
+        const m = /^(?:Digit|Numpad)([1-6])$/.exec(e.code)
+        if (m) begin(MODE_IDS[Number(m[1]) - 1])
+        return
+      }
+      if (status !== 'paused' || e.repeat) return
+      if (pauseView === 'controls') {
+        if (['Enter', 'NumpadEnter', 'Space', 'Backspace'].includes(e.code)) {
+          e.preventDefault()
+          setPauseView('main')
+        }
+        return
+      }
+      const n = PAUSE_OPTIONS.length
+      switch (e.code) {
+        case 'ArrowUp': setPauseSel(s => (s + n - 1) % n); break
+        case 'ArrowDown': setPauseSel(s => (s + 1) % n); break
+        case 'ArrowLeft':
+        case 'ArrowRight':
+          if (PAUSE_OPTIONS[pauseSel].id === 'level') changeStartLevel(startLevel + (e.code === 'ArrowRight' ? 1 : -1))
+          break
+        case 'Enter':
+        case 'NumpadEnter':
+        case 'Space':
+          e.preventDefault()
+          activatePause(PAUSE_OPTIONS[pauseSel].id)
+          break
       }
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [screen])
+  }, [showModes, status, lastMode, pauseView, pauseSel, startLevel])
 
-  // Bucle de juego
-  useEffect(() => {
-    if (screen !== 'playing') return
-    const canvas = boardRef.current
-    const nextCanvas = nextRef.current
-    if (!canvas || !nextCanvas) return
-    const ctx = canvas.getContext('2d')!
-    const nextCtx = nextCanvas.getContext('2d')!
+  const cycleSkin = () => {
+    const next = SKIN_ORDER[(SKIN_ORDER.indexOf(skin) + 1) % SKIN_ORDER.length]
+    setSkin(next)
+    engineRef.current?.setSkin(next)
+    try { localStorage.setItem(SKIN_KEY, next) } catch { /* sin almacenamiento */ }
+  }
 
-    let board: number[][] = createBoard()
-    let current: Piece
-    let next: Piece
-    let score = 0
-    let lines = 0
-    let level = 1
-    let dropInterval = 1000
-    let dropAccum = 0
-    let gameOver = false
-
-    function collide(shape: number[][], ox: number, oy: number) {
-      for (let r = 0; r < shape.length; r++) {
-        for (let c = 0; c < shape[r].length; c++) {
-          if (!shape[r][c]) continue
-          const nx = ox + c
-          const ny = oy + r
-          if (nx < 0 || nx >= COLS || ny >= ROWS) return true
-          if (ny >= 0 && board[ny][nx]) return true
-        }
-      }
-      return false
-    }
-
-    function tryRotate() {
-      const rotated = rotateCW(current.shape)
-      for (const kick of [0, -1, 1, -2, 2]) {
-        if (!collide(rotated, current.x + kick, current.y)) {
-          current.shape = rotated
-          current.x += kick
-          return
-        }
-      }
-    }
-
-    function merge() {
-      for (let r = 0; r < current.shape.length; r++)
-        for (let c = 0; c < current.shape[r].length; c++)
-          if (current.shape[r][c]) board[current.y + r][current.x + c] = current.shape[r][c]
-    }
-
-    function updateHud() {
-      setDisplayScore(score)
-      setDisplayLines(lines)
-      setDisplayLevel(level)
-    }
-
-    function clearLines() {
-      let cleared = 0
-      for (let r = ROWS - 1; r >= 0; r--) {
-        if (board[r].every(v => v !== 0)) {
-          board.splice(r, 1)
-          board.unshift(new Array(COLS).fill(0))
-          cleared++
-          r++
-        }
-      }
-      if (cleared) {
-        lines += cleared
-        score += (LINE_SCORES[cleared] || 0) * level
-        level = Math.floor(lines / 10) + 1
-        dropInterval = Math.max(100, 1000 - (level - 1) * 90)
-        updateHud()
-      }
-    }
-
-    function ghostY() {
-      let gy = current.y
-      while (!collide(current.shape, current.x, gy + 1)) gy++
-      return gy
-    }
-
-    function drawNext() {
-      nextCtx.clearRect(0, 0, NEXT_SIZE, NEXT_SIZE)
-      const shape = next.shape
-      const offX = Math.floor((4 - shape[0].length) / 2)
-      const offY = Math.floor((4 - shape.length) / 2)
-      for (let r = 0; r < shape.length; r++)
-        for (let c = 0; c < shape[r].length; c++)
-          drawBlock(nextCtx, offX + c, offY + r, shape[r][c], 30)
-    }
-
-    function spawn() {
-      current = next
-      next = randomPiece()
-      if (collide(current.shape, current.x, current.y)) gameOver = true
-      drawNext()
-    }
-
-    function lockPiece() {
-      merge()
-      clearLines()
-      spawn()
-    }
-
-    function hardDrop() {
-      const gy = ghostY()
-      score += (gy - current.y) * 2
-      current.y = gy
-      lockPiece()
-    }
-
-    function softDrop() {
-      if (!collide(current.shape, current.x, current.y + 1)) {
-        current.y++
-        score += 1
-      } else {
-        lockPiece()
-      }
-    }
-
-    function drawGrid() {
-      ctx.strokeStyle = GRID_LINE
-      ctx.lineWidth = 0.5
-      for (let c = 1; c < COLS; c++) {
-        ctx.beginPath()
-        ctx.moveTo(c * BLOCK, 0)
-        ctx.lineTo(c * BLOCK, ROWS * BLOCK)
-        ctx.stroke()
-      }
-      for (let r = 1; r < ROWS; r++) {
-        ctx.beginPath()
-        ctx.moveTo(0, r * BLOCK)
-        ctx.lineTo(COLS * BLOCK, r * BLOCK)
-        ctx.stroke()
-      }
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, canvas!.width, canvas!.height)
-      drawGrid()
-      for (let r = 0; r < ROWS; r++)
-        for (let c = 0; c < COLS; c++) drawBlock(ctx, c, r, board[r][c], BLOCK)
-      const gy = ghostY()
-      for (let r = 0; r < current.shape.length; r++)
-        for (let c = 0; c < current.shape[r].length; c++)
-          if (current.shape[r][c])
-            drawBlock(ctx, current.x + c, gy + r, current.shape[r][c], BLOCK, 0.2)
-      for (let r = 0; r < current.shape.length; r++)
-        for (let c = 0; c < current.shape[r].length; c++)
-          drawBlock(ctx, current.x + c, current.y + r, current.shape[r][c], BLOCK)
-    }
-
-    function onKeyDown(e: KeyboardEvent) {
-      if (GAME_KEYS.has(e.code)) e.preventDefault()
-      if (e.code === 'Escape') {
-        setScreen('intro')
-        return
-      }
-      if (e.code === 'KeyP') {
-        setPaused(p => !p)
-        return
-      }
-      if (pausedRef.current || gameOver) return
-      switch (e.code) {
-        case 'ArrowLeft':
-          if (!collide(current.shape, current.x - 1, current.y)) current.x--
-          break
-        case 'ArrowRight':
-          if (!collide(current.shape, current.x + 1, current.y)) current.x++
-          break
-        case 'ArrowDown':
-          softDrop()
-          break
-        case 'ArrowUp':
-        case 'KeyX':
-          tryRotate()
-          break
-        case 'Space':
-          hardDrop()
-          break
-        default:
-          return
-      }
-      updateHud()
-    }
-    document.addEventListener('keydown', onKeyDown, { capture: true, passive: false })
-
-    let rafId = 0
-    let lastTime: number | null = null
-
-    function loop(ts: number) {
-      const dt = lastTime === null ? 0 : Math.min(ts - lastTime, 100)
-      lastTime = ts
-      if (!pausedRef.current && !gameOver) {
-        dropAccum += dt
-        if (dropAccum >= dropInterval) {
-          dropAccum = 0
-          if (!collide(current.shape, current.x, current.y + 1)) current.y++
-          else lockPiece()
-        }
-      }
-      if (gameOver) {
-        draw()
-        setDisplayScore(score)
-        setScreen('gameover')
-        return
-      }
-      draw()
-      rafId = requestAnimationFrame(loop)
-    }
-
-    next = randomPiece()
-    spawn()
-    updateHud()
-    rafId = requestAnimationFrame(loop)
-
-    return () => {
-      cancelAnimationFrame(rafId)
-      document.removeEventListener('keydown', onKeyDown, { capture: true })
-    }
-  }, [screen])
+  const toggleMute = () => {
+    const m = !muted
+    setMuted(m)
+    engineRef.current?.setMuted(m)
+    try { localStorage.setItem(MUTE_KEY, m ? '1' : '0') } catch { /* sin almacenamiento */ }
+  }
 
   const handleSave = async () => {
-    if (!playerName.trim()) return
-    await fetch(`/api/scores/${GAME_ID}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ player_name: playerName.trim(), score: displayScore }),
-    })
-    setSaved(true)
+    if (!result || !playerName.trim() || saving) return
+    setSaving(true)
+    try {
+      const res = await fetch(`/api/scores/${GAME_ID}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ player_name: playerName.trim(), score: result.score }),
+      })
+      if (res.ok) setSaved(true)
+    } finally {
+      setSaving(false)
+    }
   }
 
-  const restart = () => {
-    resetUi()
-    setScreen('playing')
-  }
+  const blur = (e: React.MouseEvent<HTMLElement>) => e.currentTarget.blur() // evita que Espacio active el botón
+
+  const playing = status === 'playing' || status === 'paused' || status === 'abilities'
 
   return (
     <div className="av-player fade-in">
@@ -359,29 +243,39 @@ export default function TetrisGame() {
         <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
           <div className="hud-stat">
             <div className="l">Puntuación</div>
-            <div className="v">{displayScore.toLocaleString('es-ES')}</div>
+            <div className="v">{hud.score.toLocaleString('es-ES')}</div>
           </div>
           <div className="hud-stat">
             <div className="l">Líneas</div>
-            <div className="v">{displayLines}</div>
+            <div className="v">{hud.lines}</div>
           </div>
           <div className="hud-stat level">
             <div className="l">Nivel</div>
-            <div className="v">{String(displayLevel).padStart(2, '0')}</div>
+            <div className="v">{String(hud.level).padStart(2, '0')}</div>
+          </div>
+          <div className="hud-stat">
+            <div className="l">Combo</div>
+            <div className="v">{hud.combo > 1 ? `×${hud.combo}` : '–'}</div>
           </div>
         </div>
         <div className="hud-actions">
+          <button className="btn" title={muted ? 'Activar sonido (M)' : 'Silenciar (M)'} onClick={e => { blur(e); toggleMute() }}>
+            {muted ? '🔇' : '🔊'}
+          </button>
+          <button className="btn" onClick={e => { blur(e); cycleSkin() }}>
+            🎨 SKIN: {SKIN_NAMES[skin].toUpperCase()}
+          </button>
           <button
             className="btn yellow"
-            onClick={() => setPaused(p => !p)}
-            disabled={screen !== 'playing'}
+            onClick={e => { blur(e); engineRef.current?.togglePause() }}
+            disabled={!playing || status === 'abilities'}
           >
-            {paused ? 'REANUDAR' : 'PAUSA'}
+            {status === 'paused' ? 'REANUDAR' : 'PAUSA'}
           </button>
           <button
             className="btn magenta"
-            onClick={() => setScreen('gameover')}
-            disabled={screen !== 'playing'}
+            onClick={e => { blur(e); engineRef.current?.endNow() }}
+            disabled={!playing}
           >
             FIN
           </button>
@@ -393,63 +287,141 @@ export default function TetrisGame() {
 
       <div className="crt">
         <div className="crt-screen">
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 32,
-              padding: '12px 0',
-            }}
-          >
+          <div className={'tt-stage'}>
+            <aside className={'tt-side'}>
+              <div className={`${'tt-panel'} ${hud.holdLocked ? 'tt-panelLocked' : ''}`}>
+                <span className={'tt-label'}>HOLD <small>(C / Shift)</small></span>
+                <canvas ref={holdRef} width={120} height={120} className={'tt-preview'} />
+                <span className={'tt-hint'}>{hud.holdCharges > 0 ? `+${hud.holdCharges} usos extra` : ''}</span>
+              </div>
+              <div className={'tt-panel'}>
+                <span className={'tt-label'}>MODO</span>
+                <span className={'tt-modeName'}>{hud.modeName}</span>
+                <span className={'tt-hint'}>{hud.objective}</span>
+              </div>
+              <div className={'tt-panel'}>
+                <span className={'tt-label'}>ENERGÍA <small>(E)</small></span>
+                <div className={`${'tt-energy'} ${hud.energy >= 100 ? 'tt-energyFull' : ''}`}>
+                  <div className={'tt-energyFill'} style={{ width: `${hud.energy}%` }} />
+                </div>
+                <span className={'tt-hint'}>{hud.energy >= 100 ? '¡Lista! Pulsa E' : `${hud.energy}%`}</span>
+              </div>
+              <div className={'tt-panel'}>
+                <span className={'tt-label'}>ESTADO</span>
+                <span className={'tt-hint'}>{hud.status.join('\n') || '—'}</span>
+              </div>
+            </aside>
+
             <canvas
               ref={boardRef}
-              width={COLS * BLOCK}
-              height={ROWS * BLOCK}
-              style={{ height: '100%', aspectRatio: '1 / 2', display: 'block' }}
+              width={300}
+              height={600}
+              className={`${'tt-board'} ${boardSkinClass[skin]}`}
             />
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, alignItems: 'center' }}>
-              <div className="mono" style={{ fontSize: 10, letterSpacing: '0.2em', color: 'var(--ink-dim)' }}>
-                SIGUIENTE
+
+            <aside className={'tt-side'}>
+              <div className={'tt-panel'}>
+                <span className={'tt-label'}>SIGUIENTE</span>
+                <canvas ref={nextRef} width={120} height={120} className={'tt-preview'} />
               </div>
-              <canvas
-                ref={nextRef}
-                width={NEXT_SIZE}
-                height={NEXT_SIZE}
-                style={{ width: 96, height: 96, display: 'block' }}
-              />
-              <div
-                className="mono"
-                style={{ fontSize: 10, letterSpacing: '0.12em', color: 'var(--ink-dim)', lineHeight: 1.8, marginTop: 12 }}
-              >
-                ← → MOVER<br />
-                ↑ ROTAR<br />
-                ↓ BAJAR<br />
-                ESPACIO CAÍDA<br />
-                P PAUSA
+              <div className={'tt-panel'} style={{ display: hud.queueReveal > 0 ? 'flex' : 'none' }}>
+                <span className={'tt-label'}>DESPUÉS</span>
+                <canvas ref={queueRef} width={120} height={240} className={'tt-previewTall'} />
               </div>
-            </div>
+              <ul className={`${'tt-panel'} ${'tt-controls'}`} style={{ display: hud.queueReveal > 0 ? 'none' : 'flex' }}>
+                <li><kbd>← →</kbd>mover</li>
+                <li><kbd>↑ X</kbd>rotar <kbd>Z</kbd>↺</li>
+                <li><kbd>↓</kbd>bajar</li>
+                <li><kbd>Esp</kbd>caída</li>
+                <li><kbd>C</kbd>guardar</li>
+                <li><kbd>E</kbd>habilidad</li>
+                <li><kbd>P</kbd>pausa</li>
+                <li><kbd>M</kbd>sonido</li>
+              </ul>
+            </aside>
           </div>
-          {screen === 'intro' && (
-            <div className="crt-content" style={{ background: 'rgba(0,0,0,0.85)', zIndex: 5 }}>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ fontSize: 20, letterSpacing: 4, marginBottom: 20 }}>TETRIS</div>
-                <div style={{ fontSize: 10, opacity: 0.6, letterSpacing: 2, marginBottom: 20 }}>
-                  ← → MOVER · ↑ ROTAR · ↓ BAJAR · ESPACIO CAÍDA · P PAUSA
-                </div>
-                <div style={{ fontSize: 12, letterSpacing: 2 }}>ENTER PARA INICIAR</div>
+
+          {showModes && (
+            <div className={'tt-overlay'}>
+              <div className={'tt-title'}>TETRIS</div>
+              <div className={'tt-subtitle'}>ELIGE UN MODO · TECLAS 1–6 · ENTER = CLÁSICO</div>
+              <div className={'tt-menu'}>
+                {MODE_IDS.map((id, i) => (
+                  <button key={id} className={'tt-menuBtn'} onClick={e => { blur(e); begin(id) }}>
+                    <strong>{i + 1} · {MODES[id].name}</strong>
+                    <small>{MODES[id].desc}</small>
+                  </button>
+                ))}
               </div>
             </div>
           )}
-          {paused && screen === 'playing' && (
-            <div className="crt-content" style={{ background: 'rgba(0,0,0,0.6)', zIndex: 5 }}>
-              <div>
-                <div className="pixel" style={{ fontSize: 22, color: 'var(--yellow)' }}>EN PAUSA</div>
-                <div className="mono" style={{ fontSize: 11, color: 'var(--ink-dim)', marginTop: 10, letterSpacing: '0.16em' }}>
-                  PULSA P O REANUDAR PARA CONTINUAR
-                </div>
+
+          {status === 'paused' && (
+            <div className={'tt-overlay'}>
+              <div className={'tt-title'}>PAUSA</div>
+              {pauseView === 'controls' ? (
+                <>
+                  <ul className={'tt-controlList'}>
+                    {CONTROL_KEYS.map(([k, a]) => (
+                      <li key={k}><kbd>{k}</kbd>{a}</li>
+                    ))}
+                  </ul>
+                  <div className={'tt-menuOne'}>
+                    <button className={`${'tt-menuBtn'} ${'tt-menuSelected'}`} onClick={e => { blur(e); setPauseView('main') }}>
+                      <strong>Volver</strong>
+                      <small>Enter / Retroceso</small>
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className={'tt-subtitle'}>↑↓ ELEGIR · ENTER ACEPTAR · P / ESC REANUDAR</div>
+                  <div className={'tt-menuOne'}>
+                    {PAUSE_OPTIONS.map((opt, i) => (
+                      <button
+                        key={opt.id}
+                        className={`${'tt-menuBtn'} ${i === pauseSel ? 'tt-menuSelected' : ''}`}
+                        onClick={e => {
+                          blur(e)
+                          setPauseSel(i)
+                          if (opt.id !== 'level') activatePause(opt.id)
+                        }}
+                      >
+                        <strong>
+                          {opt.name}
+                          {opt.id === 'level' ? `: ${startLevel}` : ''}
+                        </strong>
+                        <small>{opt.desc}</small>
+                        {opt.id === 'level' && (
+                          <span className={'tt-levelCtrl'}>
+                            <span onClick={ev => { ev.stopPropagation(); changeStartLevel(startLevel - 1) }}>−</span>
+                            <span onClick={ev => { ev.stopPropagation(); changeStartLevel(startLevel + 1) }}>+</span>
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {status === 'abilities' && (
+            <div className={'tt-overlay'}>
+              <div className={'tt-title'}>HABILIDADES</div>
+              <div className={'tt-subtitle'}>ELIGE CON 1–5 · ESC CANCELA</div>
+              <div className={'tt-menuOne'}>
+                {ABILITIES.map((ab, i) => (
+                  <button
+                    key={ab.id}
+                    className={'tt-menuBtn'}
+                    disabled={ab.id === 'deshacer' && !hud.canUndo}
+                    onClick={e => { blur(e); engineRef.current?.activateAbility(i) }}
+                  >
+                    <strong>{i + 1} · {ab.name}</strong>
+                    <small>{ab.desc}</small>
+                  </button>
+                ))}
               </div>
             </div>
           )}
@@ -461,22 +433,32 @@ export default function TetrisGame() {
         </div>
       </div>
 
-      {screen === 'gameover' && (
+      {status === 'over' && result && !showModes && (
         <div className="modal-bd">
           <div className="modal">
-            <h2>FIN DEL JUEGO</h2>
-            <div className="final-label">PUNTUACIÓN FINAL</div>
-            <div className="final">{displayScore.toLocaleString('es-ES')}</div>
+            <h2>{result.title}</h2>
+            <div className="final-label">
+              PUNTUACIÓN FINAL · {MODES[result.mode].name.toUpperCase()}
+              {result.win && result.mode === 'sprint' ? ` · ${Math.ceil(result.timeMs / 1000)} S` : ''}
+            </div>
+            <div className="final">{result.score.toLocaleString('es-ES')}</div>
+            <div className="final-label">
+              {result.lines} LÍNEAS · COMBO MÁX {result.maxCombo > 1 ? `×${result.maxCombo}` : '–'}
+            </div>
             {!saved ? (
               <div className="input-row">
                 <input
                   value={playerName}
-                  onChange={e => setPlayerName(e.target.value.toUpperCase().slice(0, 3))}
+                  onChange={e => setPlayerName(e.target.value.toUpperCase().replace(/\s/g, '').slice(0, 3))}
                   placeholder="TUS INICIALES"
                   maxLength={3}
                   autoFocus
                 />
-                <button className="btn yellow" onClick={handleSave} disabled={!playerName.trim()}>
+                <button
+                  className="btn yellow"
+                  onClick={handleSave}
+                  disabled={!playerName.trim() || saving || result.score <= 0}
+                >
                   GUARDAR PUNTUACIÓN
                 </button>
               </div>
@@ -484,7 +466,10 @@ export default function TetrisGame() {
               <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>
             )}
             <div className="actions">
-              <button className="btn" onClick={restart}>JUGAR DE NUEVO</button>
+              <button className="btn" onClick={() => begin(result.mode)}>JUGAR DE NUEVO</button>
+              <button className="btn yellow" onClick={() => { setResult(null); setShowModes(true) }}>
+                ELEGIR MODO
+              </button>
               <button className="btn magenta" onClick={() => router.push('/games')}>
                 VOLVER AL VAULT
               </button>
