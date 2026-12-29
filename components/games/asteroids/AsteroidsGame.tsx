@@ -442,7 +442,7 @@ export default function AsteroidsGame() {
 
   const handleSave = async () => {
     if (!playerName.trim()) return
-    await fetch('/api/scores/asteroids', {
+    await fetch('/api/scores/rocas', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ player_name: playerName.trim(), score: displayScore }),

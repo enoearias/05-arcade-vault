@@ -1,6 +1,12 @@
+import type { NextRequest } from 'next/server'
 import { supabase } from '@/lib/supabase'
 
-export async function POST(req: Request) {
+export async function POST(
+  req: NextRequest,
+  ctx: RouteContext<'/api/scores/[gameId]'>
+) {
+  const { gameId } = await ctx.params
+
   const body = await req.json().catch(() => null)
 
   if (!body) {
@@ -27,9 +33,25 @@ export async function POST(req: Request) {
     )
   }
 
-  const { error } = await supabase
-    .from('scores_asteroids')
-    .insert({ player_name: player_name.trim().toUpperCase(), score })
+  const { data: game, error: gameError } = await supabase
+    .from('games')
+    .select('id')
+    .eq('id', gameId)
+    .maybeSingle()
+
+  if (gameError) {
+    return Response.json({ ok: false, error: gameError.message }, { status: 500 })
+  }
+
+  if (!game) {
+    return Response.json({ ok: false, error: 'Game not found' }, { status: 404 })
+  }
+
+  const { error } = await supabase.from('scores').insert({
+    game_id: gameId,
+    player_name: player_name.trim().toUpperCase(),
+    score,
+  })
 
   if (error) {
     return Response.json({ ok: false, error: error.message }, { status: 500 })
