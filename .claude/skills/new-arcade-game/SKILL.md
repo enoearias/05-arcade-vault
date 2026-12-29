@@ -1,0 +1,69 @@
+---
+name: new-arcade-game
+description: Crea o porta un juego a Arcade Vault con leaderboard integrado (componente canvas en /games/<slug>, fila en la tabla `games` de Supabase, scores vía POST /api/scores/[gameId], ranking en /hall). Usar cuando el usuario pida "nuevo juego", "portar juego", "agregar juego a la plataforma" o mencione un juego de references/started-games/ (o cualquier otro origen).
+---
+
+# New Arcade Game
+
+Integra un juego en Arcade Vault siguiendo el patrón de los specs 05 (Asteroids) y 06 (leaderboard + tabla `games`). Flujo: **spec primero → aprobación → implementar → verificar**.
+
+Archivos de apoyo (leerlos cuando se indica):
+- `references/spec-template.md` — plantilla del spec
+- `references/game-component-template.md` — esqueleto del componente
+- `references/checklist.md` — checklist de integración y verificación
+
+## Reglas fijas
+
+- Next.js 16.4.6 / React 19.3: **antes de escribir código**, leer la guía relevante en `node_modules/next/dist/docs/` (usar `PageProps<"/ruta">` / `RouteContext<"/ruta">`, `cacheComponents`).
+- UI y textos en **español**. Código e identificadores en inglés/original.
+- La lógica de juego se porta **tal cual** del original; no rediseñar mecánicas.
+- Sin sonido, soporte táctil ni scaling salvo que el spec lo incluya.
+- **No crear endpoint ni tabla por juego.** Scores van a la tabla genérica `scores` vía `POST /api/scores/[gameId]` (ya existe en `app/api/scores/[gameId]/route.ts`).
+- `gameId` = `games.id` (p. ej. `rocas`), **no** el slug de la ruta (`/games/asteroids`). Son distintos.
+- Cliente Supabase solo server-side (`lib/supabase.ts`, service_role). Nunca importar `lib/games.ts` en un Client Component.
+- Nombre del jugador: 1–3 caracteres, mayúsculas. Score: entero ≥ 0.
+
+## Flujo
+
+### 1. Identificar el juego
+
+- Origen en `references/started-games/NN-nombre/` (`game.js`, `index.html`, `README.md`, a veces `levels.js`, assets): leer README + `game.js` para extraer tamaño del canvas, controles, puntuación, estados, vidas/nivel, assets.
+- Sin origen: pedir descripción (mecánica, controles, puntuación).
+- Catálogo existente (tabla `games`, ver `execute_sql select id,title,href from games order by sort_order`): `bloque-buster`, `caida`, `serpentina`, `gloton`, `invasores`, `rocas`, `ranaria`, `duelo-pixel`. Mapeo habitual: arkanoid→`bloque-buster`, tetris→`caida`, asteroids→`rocas`. **Si el juego ya tiene fila, reusar su `id`** (solo `UPDATE games SET href`). Si no, será un `INSERT` nuevo.
+- Confirmar con el usuario (AskUserQuestion) solo lo que no se pueda inferir: `id`, slug de ruta, `cat`, `color`, HUD.
+
+### 2. Escribir el spec
+
+Leer `references/spec-template.md`. Crear `specs/NN-<juego>-game.md` (NN = último número en `specs/` + 1). Estado inicial: `Pendiente`. **Detenerse y pedir aprobación del usuario antes de implementar.**
+
+### 3. Implementar (tras aprobación)
+
+Seguir `references/game-component-template.md` y el plan del spec. Orden:
+
+1. **BD** (MCP Supabase, `apply_migration` para el INSERT/UPDATE; verificar con `execute_sql`):
+   - Juego nuevo: `insert into games (id,title,short,long,cat,cover,color,href,sort_order) values (...)`. `cat` ∈ `ARCADE|PUZZLE|SHOOTER|VERSUS`; `color` ∈ `cyan|magenta|green|yellow`; `href='/games/<slug>'`.
+   - Juego existente: `update games set href='/games/<slug>', title='<NOMBRE REAL>' where id='<id>'`. El `title` sembrado puede ser un nombre ficticio (`CAÍDA`); si no coincide con el juego real, renombrarlo (Asteroids = `ASTEROIDS`, Tetris = `TETRIS`) o el usuario no lo encuentra en `/games`.
+2. **Componente** `components/games/<slug>/<Name>Game.tsx` (`'use client'`).
+3. **Rutas** `app/games/<slug>/page.tsx` (`export const instant = false` + `<Name>Game />`) y `layout.tsx` passthrough. Copiar de `app/games/asteroids/`.
+4. **Assets/módulos extra**: múltiples archivos del original (`levels.js`, `spritesheet.js`) → módulos TS en `components/games/<slug>/`; imágenes/sonidos → `public/games/<slug>/`.
+5. **No tocar** Home, `/games`, `/games/[id]`, `/hall`: leen `games`/`scores` de Supabase; `href` de la fila hace que "Jugar" apunte a la ruta y el ranking aparece al existir scores.
+
+### 4. Verificar
+
+Seguir `references/checklist.md`: `npm run build`, flujo en navegador con Playwright MCP (screenshots a `.playwright/`), fila en `scores`, presencia en `/hall` (pestaña del juego + GLOBAL), POST inválido→400, id inexistente→404, sin listeners duplicados bajo StrictMode.
+
+### 5. Cierre
+
+Marcar el spec `Estado: Implementado`, tildar criterios cumplidos, resumir al usuario (conciso).
+
+## Trampas conocidas
+
+- **Enter en la intro**: llamar `e.preventDefault()`, o activa el link/botón con foco y navega fuera de la página.
+
+- **Cleanup del `useEffect`**: `cancelAnimationFrame` + `removeEventListener` (con las mismas opciones `capture`) o quedan handlers duplicados en StrictMode.
+- **Bucle terminado**: al llegar a game over, no re-pedir rAF; `setScreen('gameover')` desde el bucle.
+- **`dt`**: clamp (`Math.min(dt, 0.05)`) para evitar saltos al volver de otra pestaña.
+- **Estado React desde el bucle**: usar refs/variables locales para la simulación; `useState` solo para HUD (`displayScore`, etc.).
+- **Botón SALIR**: Asteroids lo apunta a su propia ruta (bug menor); en juegos nuevos apuntar a `/games/<id>` (detalle) o `/games`.
+- **Cache**: con `cacheComponents` el ranking puede verse desactualizado; si un score nuevo no aparece en `/hall`, revisar docs de caché antes de tocar `lib/games.ts`.
+- **Canvas fijo**: tamaño del original; el CSS `.crt-screen` lo escala con `width/height: 100%`.
