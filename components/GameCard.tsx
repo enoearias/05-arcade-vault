@@ -2,9 +2,18 @@
 
 import { useRef } from "react";
 import { useRouter } from "next/navigation";
-import type { Game } from "@/lib/data";
 
-export default function GameCard({ game }: { game: Game }) {
+type CardGame = {
+  id: string;
+  title: string;
+  short: string;
+  cat: string;
+  cover: string;
+  color: "cyan" | "magenta" | "green" | "yellow";
+  best: number;
+};
+
+export default function GameCard({ game }: { game: CardGame }) {
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
 

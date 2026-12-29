@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { GAMES } from "@/lib/data";
-import type { Game } from "@/lib/data";
 
 function useReveal() {
   useEffect(() => {
@@ -87,18 +85,6 @@ function FloatingSilhouettes() {
   );
 }
 
-function MiniCard({ game, onClick }: { game: Game; onClick: () => void }) {
-  return (
-    <div className="mini-card" onClick={onClick}>
-      <div className="mini-cover"><div className={"cover-bg " + game.cover} /></div>
-      <div className="mini-meta">
-        <div className="mini-title">{game.title}</div>
-        <div className="mini-cat">{game.cat}</div>
-      </div>
-    </div>
-  );
-}
-
 function FeatureIcon({ kind }: { kind: string }) {
   const C = "currentColor";
   if (kind === "GAMEPAD") return (
@@ -139,7 +125,7 @@ function FeatureIcon({ kind }: { kind: string }) {
   return null;
 }
 
-export default function HomePage() {
+export default function HomeClient({ rail }: { rail: ReactNode }) {
   useReveal();
   const router = useRouter();
 
@@ -200,11 +186,7 @@ export default function HomePage() {
           <h2 className="section-title">JUEGOS DISPONIBLES AHORA</h2>
           <div className="section-rule" />
         </div>
-        <div className="mini-rail">
-          {GAMES.slice(0, 6).map((g) => (
-            <MiniCard key={g.id} game={g} onClick={() => router.push("/games/" + g.id)} />
-          ))}
-        </div>
+        {rail}
         <div style={{ textAlign: "center", marginTop: 24 }}>
           <button className="btn lg" onClick={() => router.push("/games")}>VER TODOS LOS JUEGOS →</button>
         </div>

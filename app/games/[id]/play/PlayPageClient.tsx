@@ -2,12 +2,14 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { GAMES } from "@/lib/data";
 import { getUser, saveScore } from "@/lib/user";
 
-export default function PlayPageClient({ id }: { id: string }) {
+export default function PlayPageClient({
+  game,
+}: {
+  game: { id: string; title: string };
+}) {
   const router = useRouter();
-  const game = GAMES.find((g) => g.id === id);
 
   const [score, setScore] = useState(0);
   const [lives] = useState(3);
@@ -29,8 +31,6 @@ export default function PlayPageClient({ id }: { id: string }) {
   useEffect(() => {
     if (score > 0 && score % 2500 < 100) setLevel((l) => l + 1);
   }, [score]);
-
-  if (!game) return null;
 
   const endGame = () => setOver(true);
   const restart = () => {
