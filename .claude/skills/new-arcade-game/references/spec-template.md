@@ -1,11 +1,11 @@
 # Plantilla de spec — juego nuevo
 
-Guardar como `specs/NN-<juego>-game.md`. Mismo formato que `specs/05-asteroids-game.md` y `specs/06-leaderboard-y-tabla-games.md`. Reemplazar todo `<...>`.
+Guardar como `specs/NN-<juego>-game.md`. Estados: `Borrador` → `Aprobado` (lo cambia el humano) → `Implementado`. Mismo formato que `specs/05-asteroids-game.md` y `specs/06-leaderboard-y-tabla-games.md`. Reemplazar todo `<...>`.
 
 ````markdown
 # Juego <Nombre> en la app Next.js
 
-**Estado:** Pendiente
+**Estado:** Borrador
 **Depende de:** SPEC 04, SPEC 05, SPEC 06
 **Fecha:** <YYYY-MM-DD>
 **Objetivo:** Portar <juego> de `references/started-games/<NN-nombre>/` (o crearlo) a `/games/<slug>` como componente React client, con pantallas intro/game-over y guardado de score + nombre en `scores` (`game_id = '<id>'`).
